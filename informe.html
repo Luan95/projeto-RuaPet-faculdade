@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR"> 
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Luan Agra e Wesley Henrique">
+<meta http-equiv="refresh" content="35">
+<title>Publicações dos Amigões</title>
+
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<img src="2logoProjeto.jpg" alt="logo">
+<hr>
+
+<div class="container">
+    <h2>Faça sua Publicação</h2>
+
+    <div class="input-area">
+        <textarea id="texto" placeholder="informações sobre o Pet's"></textarea>
+        <input type="file" id="imagem" accept="image/*">
+        <button onclick="publicar()">Publicar</button>
+    </div>
+
+    <h2>Publicações</h2>
+    <div id="feed"></div>
+</div>
+
+<script>
+
+// =========================
+// CARREGAR PUBLICAÇÕES SALVAS AO ABRIR A PÁGINA
+// =========================
+window.onload = function() {
+    carregarPublicacoes();
+};
+
+
+// =========================
+// PUBLICAR NOVO POST
+// =========================
+function publicar() {
+    let texto = document.getElementById("texto").value;
+    let imagemFile = document.getElementById("imagem").files[0];
+
+    if (texto.trim() === "" && !imagemFile) {
+        alert("Por favor, escreva algo ou selecione uma imagem!");
+        return;
+    }
+
+    // Se houver imagem, converter para base64
+    if (imagemFile) {
+        let reader = new FileReader();
+        reader.onload = function(event) {
+            salvarPublicacao(texto, event.target.result);
+        };
+        reader.readAsDataURL(imagemFile);
+    } else {
+        salvarPublicacao(texto, null);
+    }
+
+    // Limpar campos
+    document.getElementById("texto").value = "";
+    document.getElementById("imagem").value = "";
+}
+
+
+// =========================
+// SALVAR PUBLICAÇÃO NO LOCALSTORAGE
+// =========================
+function salvarPublicacao(texto, imagemBase64) {
+
+    let publicacoes = JSON.parse(localStorage.getItem("publicacoes")) || [];
+
+    publicacoes.unshift({
+        texto: texto,
+        imagem: imagemBase64
+    });
+
+    localStorage.setItem("publicacoes", JSON.stringify(publicacoes));
+
+    carregarPublicacoes();
+}
+
+
+// =========================
+// CARREGAR PUBLICAÇÕES NA TELA
+// =========================
+function carregarPublicacoes() {
+    let feed = document.getElementById("feed");
+    feed.innerHTML = "";
+
+    let publicacoes = JSON.parse(localStorage.getItem("publicacoes")) || [];
+
+    publicacoes.forEach((pub, index) => {
+        let postDiv = document.createElement("div");
+        postDiv.className = "post";
+
+        // Botão excluir
+        let excluirBtn = document.createElement("button");
+        excluirBtn.textContent = "Excluir";
+        excluirBtn.className = "delete-btn";
+        excluirBtn.onclick = function() {
+            excluirPublicacao(index);
+        };
+        postDiv.appendChild(excluirBtn);
+
+        // Texto
+        let p = document.createElement("p");
+        p.textContent = pub.texto;
+        postDiv.appendChild(p);
+
+        // Imagem
+        if (pub.imagem) {
+            let img = document.createElement("img");
+            img.src = pub.imagem;
+            postDiv.appendChild(img);
+        }
+
+        feed.appendChild(postDiv);
+    });
+}
+
+
+// =========================
+// EXCLUIR PUBLICAÇÃO
+// =========================
+function excluirPublicacao(index) {
+    let publicacoes = JSON.parse(localStorage.getItem("publicacoes")) || [];
+    publicacoes.splice(index, 1);
+    localStorage.setItem("publicacoes", JSON.stringify(publicacoes));
+
+    carregarPublicacoes();
+}
+
+</script>
+
+<br>
+<hr>
+<a href="RuaPet.html"><button>voltar a pagina inicial</button></a> 
+
+</body>
+</html>
